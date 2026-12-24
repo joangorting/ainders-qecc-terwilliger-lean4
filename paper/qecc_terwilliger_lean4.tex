@@ -1,0 +1,432 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdftitle={Purely Rational Terwilliger-SDP Upper Bounds for 20-25 Qubit Quantum Error-Correcting Codes Verified in Lean 4},pdfauthor={Anders Houlberg}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+
+\title{\textbf{Purely Rational Terwilliger-SDP Upper Bounds for 20--25 Qubit\\
+Quantum Error-Correcting Codes Verified in Lean 4}}
+
+\author{Anders Houlberg\thanks{Ainders Math Lab, Copenhagen, Denmark. ORCID: \href{https://orcid.org/0009-0001-5943-3957}{0009-0001-5943-3957}. Released under the MIT License.}}
+
+\date{December 24, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We extend exact algebraic Terwilliger-algebra semidefinite programming (SDP) upper bounds for binary quantum error-correcting codes $((n, K, \delta))_2$ with $\delta \ge 3$ past the previous $n \le 19$ barrier into the $n = 20\text{--}25$ qubit regime, and we provide a self-contained Pure Lean~4 (\texttt{v4.36.0}) formalization of the general-$n$ quaternary Terwilliger-algebra SDP relaxation and its rational dual-certificate soundness theorem. Three mathematical and engineering ingredients enable this advance: (i) an unconditional, general-$n$, representation-theory-free Lean~4 proof of Terwilliger block positive semidefiniteness directly from first-principles Knill--Laflamme projectors $P \in \C^{2^n \times 2^n}$ via peeled integer Schur-product kernels, paired with pure-$\N$ Cholesky--Gershgorin certification; (ii) a zero-inversion closed-form orthogonal Terwilliger inverse (with an explicit smooth closed-form norm $D_{i,j,a,k}$ whose numerator primes never exceed $n$) combined with the quaternary diagonal congruence $D_{u,u} = 3^{(k+u)/2}$ to project 106-bit double-double dual solutions onto exact zero-residual $\Q$-certificates; and (iii) two-stage pair-grouped pure-$\N$ kernel verification scaling to $182$ blocks and $25$ qubits with a maximum recorded per-command RSS of $4.44\,\mathrm{GiB}$. We obtain five machine-checked projector non-existence theorems strictly improving the exact Rains shadow linear programming bound: no pure $((25, 1, 10))_2$ projector (giving non-existence of $9$-uniform $25$-qubit pure states, extending the $((7,1,4))$, $((13,1,6))$, $((19,1,8))$ family by six qubits, and resolving a gap in an earlier LP-shortening argument), $K_{\max}(20, 7) \le 10$ (vs.\ $K_{\mathrm{LP}} = 11$), $K_{\max}(20, 4) \le 3657$ (vs.\ $K_{\mathrm{LP}} = 4025$, a $9.14\%$ reduction), $K_{\max}(22, 5) \le 1499$ (vs.\ $K_{\mathrm{LP}} = 1710$, a $12.34\%$ reduction), and $K_{\max}(22, 3) \le 53999$ (vs.\ $K_{\mathrm{LP}} = 56433$, a $4.31\%$ reduction). All five exported projector propositions are independently checked across three distinct Lean~4 kernel implementations with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only.
+\end{abstract}
+
+\section{Introduction}
+
+Determining the maximum dimension $K_{\max}(n, \delta)$ of a binary quantum error-correcting code $((n, K, \delta))_2$---or deciding the existence of pure $k$-uniform $n$-qubit states $((n, 1, k+1))_2$---is a foundational problem in quantum information theory and fault-tolerant quantum computing \cite{Shor1995,KnillLaflamme1997,Rains1998,Rains1999,GrasslCodetables}. For more than two decades, the strongest general upper bounds came from linear programming (LP) on the Shor--Laflamme weight enumerators strengthened by Rains's shadow inequalities \cite{Rains1999}.
+
+Recently, Angl\`es Munné, Nemec, and Huber \cite{AnglesMunneNemecHuber2024} introduced a complete state-polynomial semidefinite programming (SDP) hierarchy for quantum codes together with a symmetry-reduced relaxation based on the Terwilliger algebra of the non-binary Hamming scheme $H(n, 4)$ (analogous to Schrijver's classical $3$-point bound \cite{Schrijver2005,GijswijtSchrijverTanaka2006}). Subsequently, Angl\`es Munné and Huber \cite{AnglesMunneHuber2026} constructed exact algebraic dual certificates over the quadratic field $\Q(\sqrt{3})$ using high-precision floating-point SDP solves followed by heuristic projection, improving $18$ upper bounds strictly in the range $6 \le n \le 19$ qubits, without proof-assistant formalization.
+
+In parallel formal-verification work, Xiang \cite{Xiang2026} formalized a Lean~4 three-copy SDP non-existence proof for the $7$-qubit distance-$2$ code $((7, 26, 2))_2$---introducing the quantum diagonal congruence $D_i = 3^{-i/2}$ that eliminates $\sqrt{3}$ from the quaternary Terwilliger blocks and providing a conditional block-PSD lemma discharged for $n \in \{6, 7\}$---and separately established analytic and Python-verified three-copy SDP bounds for odd-length distance-$2$ codes \cite{Xiang2026odd} (without Lean~4 formalization and restricted to $\delta = 2$). In the classical binary-code setting, Hashimoto \cite{Hashimoto2026} applies an analogous positive diagonal congruence to make classical binary centralizer-algebra blocks integral, pairing Lean-certified classical benchmark bounds (such as $A(18, 6) \le 682$) with a standalone Python-verified quadruple-distance SDP certificate ($A(18, 6) \le 672$).
+
+Two bottlenecks remained for pushing certified Terwilliger-SDP bounds for $\delta \ge 3$ past $n = 19$ and delivering an unconditional general-$n$ Lean~4 formalization of the quaternary Terwilliger relaxation:
+\begin{enumerate}
+  \item \textbf{Numerical conditioning and rational projection at $n \ge 20$:} At larger $n$, dual Terwilliger blocks become severely ill-conditioned, causing standard \texttt{float64} interior-point solvers to stall, while general linear-system projections onto rational dual spaces become expensive as the orbit count exceeds $1{,}200$.
+  \item \textbf{General-$n$ formalization and kernel scalability:} Discharging Terwilliger-block PSDness unconditionally for arbitrary $n \in \N$ without formalizing full representation theory, and verifying $121$--$182$ integer blocks over $20$--$25$ qubits inside Lean~4's kernel without \texttt{native\_decide}, require both an elementary combinatorial PSD proof and pure-$\N$ kernel engineering.
+\end{enumerate}
+
+\subsection{Main Contributions}
+
+This work resolves both bottlenecks and establishes the following results:
+
+\begin{theorem}[Five Formally Verified $n = 20\text{--}25$ Quantum Code Non-Existence Propositions]\label{thm:main}
+Let $P \in \C^{2^n \times 2^n}$ be a Hermitian orthogonal projector ($P^\dagger = P$, $P^2 = P$) with $\Tr(P) = K \ge 1$ satisfying the Knill--Laflamme condition $\forall E_e$ with $\wt(e) < \delta$, $\exists c \in \C$ such that $P E_e P = c P$ (and additionally $P E_e P = 0$ for $0 < \wt(e) < \delta$ when pure). Then:
+\begin{enumerate}
+  \item No pure $((25, 1, 10))_2$ quantum code projector exists (\code{no\_pure\_qecc\_25\_1\_10}); as a corollary, no $9$-uniform $25$-qubit pure quantum state (additive or non-additive) exists.
+  \item No general $((20, 11, 7))_2$ projector exists (\code{no\_qecc\_20\_11\_7}), giving $K_{\max}(20, 7) \le 10$.
+  \item No general $((20, 3658, 4))_2$ projector exists (\code{no\_qecc\_20\_3658\_4}), giving $K_{\max}(20, 4) \le 3657$.
+  \item No general $((22, 1500, 5))_2$ projector exists (\code{no\_qecc\_22\_1500\_5}), giving $K_{\max}(22, 5) \le 1499$.
+  \item No general $((22, 54000, 3))_2$ projector exists (\code{no\_qecc\_22\_54000\_3}), giving $K_{\max}(22, 3) \le 53999$.
+\end{enumerate}
+The five projector non-existence propositions are exported in namespace \code{QECC} in \code{Challenge.lean} and \code{Solution.lean}; the bounds $K_{\max} \le K - 1$ follow by Proposition~\ref{prop:subcode}, and $9$-uniform pure-state non-existence follows from rank-$1$ purity.
+\end{theorem}
+
+\begin{remark}[Machine-Checked Scope vs.\ External Benchmarks]\label{rem:scope}
+The five explicit projector non-existence propositions in Theorem~\ref{thm:main} (for the exact integer $K$ stated in each case) are proved unconditionally in Pure Lean~4 (\texttt{v4.36.0}, Mathlib~\texttt{v4.36.0}) directly from explicit Kronecker-product $n$-qubit Pauli matrices and the Knill--Laflamme projector predicates in \code{Challenge.lean} and \code{Solution.lean}, with zero \code{sorry}, zero \code{native\_decide}, and standard axioms only (\code{propext}, \code{Classical.choice}, \code{Quot.sound}). The mathematical corollaries (subcode monotonicity in Proposition~\ref{prop:subcode} and $9$-uniform state equivalence), offline certificate-extraction algebra (Proposition~\ref{prop:rational}, \eqref{eq:block_mult}, \eqref{eq:orth_inv}, and Appendix~\ref{app:offline}), exact-rational Rains shadow LP checks (primal witnesses in \code{lp\_\allowbreak shadow\_\allowbreak witnesses.\allowbreak json} and Farkas infeasibility certificates at $K_{\mathrm{LP}} + 1$ in \code{lp\_\allowbreak shadow\_\allowbreak farkas\_\allowbreak infeas.\allowbreak json}, verified by \code{check\_\allowbreak offline\_\allowbreak metadata.\allowbreak py}), unbundled numerical 106-bit SDP synthesis probes, and literature citations \cite{GrasslCodetables,HuberGuhneSiewert2017,Huber2017Thesis,AnglesMunneNemecHuber2024,AnglesMunneHuber2026,Xiang2026,Xiang2026odd,Hashimoto2026} lie outside Lean's trusted proof kernel.
+\end{remark}
+
+\section{First-Principles Quantum Enumerator Formulation}
+
+Let $\mathcal{P}_1 = \{I, X, Y, Z\}$ be the single-qubit Pauli basis indexed by $\mathrm{Fin}\, 4 = \{0, 1, 2, 3\}$. Each $n$-qubit Pauli string $e : \mathrm{Fin}\, n \to \mathrm{Fin}\, 4$ defines the Hermitian unitary matrix $E_e = \bigotimes_{r=0}^{n-1} \sigma_{e(r)} \in \C^{2^n \times 2^n}$ of weight $\wt(e) = |\{r : e(r) \ne 0\}|$. For two Pauli strings $a, b$, define their componentwise XOR $a \oplus b$ (via $\mathrm{Fin}\, 4 \cong \mathbb{F}_2^2$), overlap count $t(a, b) = |\{r : a(r) \ne 0 \land b(r) \ne 0\}|$, matching-nonzero count $p(a, b) = |\{r : a(r) \ne 0 \land a(r) = b(r)\}|$, and anticommuting count $e(a, b) = t(a, b) - p(a, b)$.
+
+\begin{proposition}[Subcode Monotonicity]\label{prop:subcode}
+If $P$ is a general $((n, K', \delta))_2$ quantum code projector with $K' \ge K \ge 1$, then there exists a general $((n, K, \delta))_2$ quantum code projector $Q$. Consequently, non-existence of any $((n, K, \delta))_2$ projector implies $K_{\max}(n, \delta) \le K - 1$.
+\end{proposition}
+\begin{proof}
+Since $P$ is a rank-$K'$ orthogonal projector on $\C^{2^n}$ and $1 \le K \le K'$, choose any $K$-dimensional subspace $W \subseteq \operatorname{im}(P)$ and let $Q$ be the orthogonal projector onto $W$. Then $Q^\dagger = Q$, $Q^2 = Q$, $\Tr(Q) = K$, and $Q P = P Q = Q$. For any Pauli string $e$ with $\wt(e) < \delta$, the Knill--Laflamme equation $P E_e P = c_e P$ yields $Q E_e Q = Q (P E_e P) Q = c_e Q P Q = c_e Q$.
+\end{proof}
+
+\begin{definition}[Triple-Product Pauli Moment Matrix and Four-Index Enumerator]
+For a $((n, K, \delta))_2$ quantum code projector $P$, let $\varrho = K^{-1} P$ be the normalized code state. Define the $4^n \times 4^n$ real triple-product Pauli moment matrix
+\begin{equation}\label{eq:gamma}
+  \Gamma_{a,b}(\varrho) \;=\; \Re\!\bigl(\Tr(E_a \varrho)\,\Tr(E_b \varrho)\,\Tr(E_a E_b \varrho)\bigr),
+\end{equation}
+the normalized weight enumerator $A_w(\varrho) = \sum_{\wt(a)=w} \Gamma_{a,a}(\varrho) = \frac{1}{K^2}\sum_{\wt(a)=w} (\Tr(E_a P))^2$ (satisfying $A_0(\varrho) = 1$ and $\sum_{w=0}^n A_w(\varrho) = 2^n / K$ via $P^2 = P$), and the four-index enumerator
+\begin{equation}\label{eq:matWeight4}
+  \mathcal{M}(w_1, w_2, w_3, e) \;=\; \sum_{\substack{a, b \in \mathcal{P}_n \\ \wt(a)=w_1,\;\wt(b)=w_2 \\ \wt(a \oplus b)=w_3,\; e(a,b)=e}} \Gamma_{a, b}(\varrho).
+\end{equation}
+\end{definition}
+
+From $P^\dagger = P$, $P^2 = P$, $\Tr(P) = K$, and Pauli completeness, we prove the following properties in \code{PauliAlgebra.lean}, \code{QuantumMoment.lean}, and \code{MacWilliams.lean}:
+\begin{enumerate}
+  \item \textbf{Positive semidefiniteness of $\Gamma(\varrho)$:} For every real test function $f : \mathcal{P}_n \to \R$, define the Hermitian matrix $M_f = \sum_{a \in \mathcal{P}_n} f(a) \Tr(E_a \varrho)\, E_a$. Since $P = P^\dagger P$, we obtain
+  \begin{equation}\label{eq:gamma_psd}
+    \sum_{a, b \in \mathcal{P}_n} f(a) f(b)\, \Gamma_{a, b}(\varrho)
+    \;=\; \Tr(M_f^2 \varrho)
+    \;=\; \frac{1}{K}\,\Tr\bigl((P M_f)^\dagger (P M_f)\bigr)
+    \;=\; \frac{1}{K}\sum_{r, c} \bigl|(P M_f)_{r, c}\bigr|^2 \;\ge\; 0.
+  \end{equation}
+  \item \textbf{Parity vanishing and $S_3$-invariance:} Since $E_a$ and $\varrho$ are Hermitian, $\Tr(E_a \varrho)$ and $\Tr(E_b \varrho)$ are real. Since $(E_a E_b)^\dagger = E_b E_a = (-1)^{e(a,b)} E_a E_b$, odd $e(a, b)$ makes $E_a E_b$ anti-Hermitian and $\Tr(E_a E_b \varrho)$ purely imaginary, so $\Gamma_{a, b}(\varrho) = 0$. When $e(a, b)$ is even, $E_a E_b = \pm E_{a \oplus b}$ with real sign, yielding $\Gamma_{a, b}(\varrho) = \Gamma_{b, a}(\varrho) = \Gamma_{a, a \oplus b}(\varrho)$. Hence $\mathcal{M}(w_1, w_2, w_3, e)$ is $S_3$-symmetric in $(w_1, w_2, w_3)$, with $\mathcal{M}(0, 0, 0, 0) = 1$ and $\mathcal{M}(w, w, 0, 0) = A_w(\varrho)$.
+  \item \textbf{Projector row-sum identity:} By Pauli completeness $\sum_{b \in \mathcal{P}_n} \Tr(E_b \varrho) E_b = 2^n \varrho$ and $\varrho^2 = K^{-1}\varrho$, we have $\sum_{b \in \mathcal{P}_n} \Gamma_{a, b}(\varrho) = (2^n / K)\, \Gamma_{a, a}(\varrho)$ for every $a \in \mathcal{P}_n$. Summing over $\wt(a) = k$ directly gives, for every $1 \le k \le n$,
+  \begin{equation}\label{eq:proj}
+    K \sum_{w_2, w_3, e} \mathcal{M}(k, w_2, w_3, e) \;-\; 2^n A_k(\varrho) \;=\; 0
+  \end{equation}
+  (equivalently $K \sum_{w_1, w_2, e} \mathcal{M}(w_1, w_2, k, e) - 2^n A_k(\varrho) = 0$ by $S_3$-symmetry, which is the indexing used in \code{DualEngine.lean}).
+  \item \textbf{Quantum MacWilliams / Knill--Laflamme identities:} For every $0 \le j < \delta$, the Knill--Laflamme condition $P E_e P = c_e P$ forces $\Tr(P E_e P E_e) = K^{-1} (\Tr(E_e P))^2$, so the dual enumerator $B_j = \frac{K}{2^n}\sum_{i=0}^n K_j(i; n) A_i(\varrho)$ equals $A_j(\varrho)$:
+  \begin{equation}\label{eq:kl}
+    K \sum_{i=0}^{n} K_j(i; n)\, A_i(\varrho) \;-\; 2^n A_j(\varrho) \;=\; 0,
+    \qquad
+    K_j(i; n) = \sum_{a=0}^{j} (-1)^a 3^{j-a} \binom{i}{a} \binom{n-i}{j-a}.
+  \end{equation}
+  \item \textbf{Pure-code vanishing:} When $P$ is pure ($P E_e P = 0$ for $0 < \wt(e) < \delta$), $\Tr(E_e \varrho) = 0$ for $0 < \wt(e) < \delta$, so $\mathcal{M}(w_1, w_2, w_3, e) = 0$ whenever any $w_r \in \{1, \dots, \delta - 1\}$.
+\end{enumerate}
+
+\section{Rational Terwilliger Blocks and Elementary General-\texorpdfstring{$n$}{n} PSD Proof}
+
+\subsection{Eliminating \texorpdfstring{$\sqrt{3}$}{sqrt(3)} by Diagonal Congruence (Offline Synthesis Algebra)}
+
+In the Terwilliger-algebra block diagonalization of $H(n, 4)$ \cite{GijswijtSchrijverTanaka2006,AnglesMunneNemecHuber2024,AnglesMunneHuber2026}, blocks are indexed by integers $0 \le a \le k \le \lfloor (n+a)/2 \rfloor$ with row indices $u \in \{0, \dots, n + a - 2k\}$ corresponding to Pauli weight $i = k + u$. For any valid tuple $(i, j, t, p)$ with $0 \le p \le t \le \min(i, j)$ and $i + j - t \le n$, let
+\begin{align}
+  \gamma_{i,j}^{t,p}
+  &= 3^{i+j-t}\, 2^{t-p}\, \binom{n}{p,\; t-p,\; i-t,\; j-t,\; n-i-j+t}, \label{eq:gamma_def} \\
+  \beta(i, j, k, m, t)
+  &= \sum_{u=\max(t,k)}^{\min(m-k,i,j)} (-1)^{t-u}
+     \binom{u}{t}\binom{m-2k}{u-k}\binom{m-k-u}{i-u}\binom{m-k-u}{j-u}, \label{eq:beta_def} \\
+  \widetilde{\alpha}(i, j, t, p, a, k)
+  &= 3^{-t}\,\beta(i-a, j-a, k-a, n-a, t-a) \nonumber\\
+  &\quad \cdot \sum_{g=\max(0, p-(t-a))}^{\min(p, a)} (-1)^{a-g} \binom{a}{g}\binom{t-a}{p-g} 2^{t-a-p+g}. \label{eq:alpha_tilde_def}
+\end{align}
+Here $\gamma_{i,j}^{t,p} \in \N_{>0}$ counts Pauli pairs $(a, b) \in \mathcal{P}_n^2$ with $(\wt(a), \wt(b), t(a,b), p(a,b)) = (i, j, t, p)$. In \cite{GijswijtSchrijverTanaka2006,AnglesMunneNemecHuber2024,AnglesMunneHuber2026}, the block entry coefficients carry factors $(\sqrt{3})^{i+j}\widetilde{\alpha}(i, j, t, p, a, k) / \gamma_{i,j}^{t,p}$, so the rationalizations in \cite{AnglesMunneHuber2026} worked over $\Q(\sqrt{3})$. As introduced in the quantum setting by Xiang \cite{Xiang2026} (using the inverse scaling $D_i = 3^{-i/2}$; see also \cite{Hashimoto2026} for an analogous classical binary congruence), conjugating by a positive diagonal power of $\sqrt{3}$ clears all irrational factors:
+
+\begin{proposition}[$\sqrt{3}$-Free Rational Congruence (Offline; cf.\ \cite{Xiang2026})]\label{prop:rational}
+Define the positive diagonal matrix $D^{(a,k)}_{u,u} = 3^{(k+u)/2}$. Conjugating $M^{(a,k)}$ by $D^{(a,k)}$ yields $M^{(a,k)} = D^{(a,k)} \widetilde{M}^{(a,k)} D^{(a,k)}$, where every entry of $\widetilde{M}^{(a,k)}$ is a rational linear combination of the enumerators $\mathcal{M}(w_1, w_2, w_3, e)$ with coefficients $\widetilde{\alpha}(i, j, t, p, a, k) / \gamma_{i,j}^{t,p} \in \Q$. Consequently, $M^{(a,k)} \succeq 0 \iff \widetilde{M}^{(a,k)} \succeq 0$, so all SDP constraint data are purely rational over $\Q$, enabling exact rational dual certificates without quadratic extensions.
+\end{proposition}
+
+\subsection{Elementary Unconditional General-\texorpdfstring{$n$}{n} Proof of Block PSDness}
+
+Rather than formalizing irreducible representations of the Terwilliger algebra of $H(n, 4)$ in Lean~4 or discharging polynomial identities only at fixed small $n$, we construct each PSD block unconditionally for arbitrary $n \in \N$ directly by Schur-product peeling over ordered coordinate tuples via elementary finite sums (\code{TerwilligerPSD.lean}).
+
+Fix $0 \le a \le k \le \lfloor (n+a)/2 \rfloor$ and set $k' = k - a$. Starting from the PSD moment matrix $\Gamma(\varrho) \succeq 0$ on $\mathcal{P}_n$, we sum over all injective coordinate tuples $(s_1, \dots, s_a, p_1, q_1, \dots, p_{k'}, q_{k'})$ of $a + 2k' = 2k - a \le n$ distinct qubits, taking entrywise Schur products with two elementary integer PSD coordinate kernels:
+\begin{itemize}
+  \item on each of the first $a$ coordinates $s_r$, the zero-row-sum rank-$2$ PSD kernel $P_2^{\mathrm{int}} \in \Z^{4 \times 4}$ taking value $+4$ on equal nonzero Paulis, $-2$ on distinct nonzero Paulis, and $0$ whenever either entry is $I$ (eigenvalues $6, 6, 0, 0$);
+  \item on each of the $k'$ disjoint coordinate pairs $(p_r, q_r)$, the rank-$1$ antisymmetric-pair PSD kernel $(u_0 \otimes u_1 - u_1 \otimes u_0)^{\otimes 2}$ (with $u_0 = \mathbf{1}_{\{I\}}$ and $u_1 = \mathbf{1}_{\{X,Y,Z\}}$), taking value $+1$ per ordered pair $(p_r, q_r)$ when $(p_r, q_r)$ has one shared nonzero and one shared zero coordinate across $(x, y)$, $-1$ per ordered pair when the supports cross between $p_r$ and $q_r$, and $0$ otherwise (contributing $\pm 2$ upon summing both orderings $(p_r, q_r)$ and $(q_r, p_r)$).
+\end{itemize}
+By Schur's product theorem (proved directly in Lean for rank-$1$ sums), every peeling step preserves positive semidefiniteness.
+
+\begin{theorem}[Unconditional General-$n$ Representation-Free Terwilliger Block PSD Theorem]\label{thm:terw_psd}
+For any $n \in \N$, any $((n, K, \delta))_2$ quantum code projector $P$, any $0 \le a \le k \le \lfloor (n+a)/2 \rfloor$, any finite list of weights $(w_0, \dots, w_{m-1})$, and any real vector $v \in \R^m$, the integer-kernel matrix
+\begin{equation}\label{eq:E_block}
+  E^{(a,k)}_{r_1, r_2} \;=\; \sum_{w_3=0}^{n} \sum_{e=0}^{n} \mathrm{terwCoeffInt}(n, a, k, w_{r_1}, w_{r_2}, w_3, e)\,\mathcal{M}(w_{r_1}, w_{r_2}, w_3, e)
+\end{equation}
+is positive semidefinite: $\sum_{r_1, r_2} v_{r_1} v_{r_2} E^{(a,k)}_{r_1, r_2} \ge 0$. On every realizable fiber (where $\mathcal{M}(w_1, w_2, w_3, e)$ sums over a nonempty set of Pauli pairs, so $t = (w_1 + w_2 + e - w_3)/2$ and $p = (w_1 + w_2 - w_3 - e)/2$ are integers satisfying $0 \le p \le t \le \min(w_1, w_2)$ and $w_1 + w_2 - t \le n$), writing $(x)_r = x(x-1)\cdots(x-r+1)$,
+\begin{align}
+  \mathrm{terwCoeffInt}(n, a, k, w_1, w_2, w_3, e)
+  &= \mathrm{evalAInt}(p, e, a) \nonumber\\
+  &\quad \cdot \mathrm{evalPInt}(t - a, n + t - w_1 - w_2, w_1 - t, w_2 - t, k - a), \label{eq:terw_kernel}\\
+  \mathrm{evalAInt}(p, e, a)
+  &= \sum_{g=0}^{a} (-2)^{a-g} 4^g \binom{a}{g} (p)_g (e)_{a-g}, \\
+  \mathrm{evalPInt}(T, Z, X, Y, k')
+  &= \sum_{c=0}^{k'} (-2)^{k'-c} 2^c \binom{k'}{c} (T)_c (Z)_c (X)_{k'-c} (Y)_{k'-c},
+\end{align}
+where in \code{TerwilligerPSD.lean} all natural-number arguments use truncated subtraction. For realizable fibers with $t < a$ (so $p + e = t < a$), every term $(p)_g (e)_{a-g}$ in $\mathrm{evalAInt}(p, e, a)$ vanishes identically, giving $\mathrm{terwCoeffInt} = 0$ regardless of the truncated value $t - a = 0$ (matching the explicit $t < a$ short-circuit in \code{FastVerify.lean}); outside realizable fibers, $\mathcal{M}(w_1, w_2, w_3, e) = 0$.
+\end{theorem}
+
+\begin{proof}[Proof outline (formalized in \code{QECC/TerwilligerPSD.lean})]
+Peeling off the $a$ coordinates weighted by $P_2^{\mathrm{int}}$ and the $k'$ disjoint pairs weighted by $(u_0 \otimes u_1 - u_1 \otimes u_0)^{\otimes 2}$ recursively expresses the nonnegative quadratic form as a fiber sum over $(x, y) \in \mathcal{P}_n^2$. Because each kernel depends only on the remaining bucket counts $(p, e, t-a, n+t-w_1-w_2, w_1-t, w_2-t)$, induction on $a$ and $k'$ evaluates the exact integer fiber coefficient on every realizable fiber to $\mathrm{evalAInt} \cdot \mathrm{evalPInt}$ in~\eqref{eq:terw_kernel}.
+\end{proof}
+
+\paragraph{Offline block-scaling relation (outside Lean).}
+For offline certificate synthesis, the integer kernel~\eqref{eq:terw_kernel} satisfies the exact scaling identity (derived in Appendix~\ref{app:offline})
+\begin{equation}\label{eq:block_mult}
+  \mathrm{blockMult}(n, a, k)\,\mathrm{terwCoeffInt}(n, a, k, i, j, w_3, e)
+  \;=\; (4^n n!)\, 3^{i+j}\, \frac{\widetilde{\alpha}(i, j, t, p, a, k)}{\gamma_{i,j}^{t,p}},
+\end{equation}
+where $\mathrm{blockMult}(n, a, k) = 2^{2n - a - k} (n + a - 2k)! \in \N_{>0}$. Absorbing $3^{-(i+j)}$ into the dual matrix $W^{(a,k)}_{r_1, r_2} = \widetilde{Y}^{(a,k)}_{r_1, r_2} / 3^{w_{r_1} + w_{r_2}}$ preserves strict positive definiteness by diagonal congruence and places all blocks, projector multipliers $Q_k$, and Knill--Laflamme multipliers $C_j$ on one uniform integer scale. Neither Proposition~\ref{prop:rational} nor~\eqref{eq:block_mult} is formalized in Lean or needed for soundness: in Lean, \code{mult} enters solely as an arbitrary nonnegative integer weight multiplying the proved PSD block $E^{(a,k)}$. Independently, \code{scripts/check\_offline\_metadata.py} confirms that all $712/712$ distinct admissible blocks across the five certificates satisfy $\mathrm{mult} = 2^{2n-a-k}(n+a-2k)!$ and $\mathrm{DEN} = 1$, and checks~\eqref{eq:block_mult}, weighted orthogonality, and the closed-form norm~\eqref{eq:D_closed} exhaustively for all $i \le j$ at $n \in \{6, 8\}$ ($3{,}025$ scaling tuples at $n = 8$) and on sampled high-weight pairs at $n \in \{20, 25\}$.
+
+\section{106-Bit SDP Synthesis and Closed-Form Orthogonal Rational Projection}
+
+\subsection{High-Precision Double-Double Interior-Point Solver (Unbundled Synthesis Observation)}
+
+To overcome \texttt{float64} numerical stalling at $n \ge 17$, we used a standalone external C++17 Mehrotra predictor-corrector interior-point solver (\code{sdp\_dd}; an unbundled synthesis tool outside this verification archive and outside Lean's trusted base) with 106-bit Dekker/FMA double-double arithmetic, native handling of free dual equality variables via a $p \times p$ block Schur complement, and sparse rank-$1$/$2$ Schur assembly across 4 threads. Before probing $n \ge 20$, internal synthesis checks confirmed that \code{sdp\_dd} reproduced published infeasibility instances from \cite{AnglesMunneHuber2026} (such as $((8,9,3))$, $((11,43,3))$, $((17,60,5))$, $((7,1,4))$, $((13,1,6))$, and $((19,1,8))$) while observing adjacent numerical feasibility in our own probes at $((8,8,3))$, $((11,42,3))$, and $((17,59,5))$. All numerical solver observations, including our probes at $K = 10$ for $(20, \cdot, 7)$ and $K = 3657$ for $(20, \cdot, 4)$, are unbundled synthesis observations; only the Lean certificates in \code{Solution.lean} carry formal proof weight.
+
+\subsection{Zero-Inversion Closed-Form Orthogonal Terwilliger Inverse (Offline)}
+
+A key structural property of the quaternary Terwilliger algebra (derived in Appendix~\ref{app:offline} and used offline for certificate synthesis, outside Lean's trusted base) is that for every fixed weight pair $(i, j)$, the transformation matrix from admissible block indices $(a, k)$ to tuple indices $(t, p)$ (ranging over \emph{all} valid $(t, p)$ with $0 \le p \le t$, including odd $e = t - p$) is \emph{exactly orthogonal} with respect to $\operatorname{diag}(\gamma_{i,j}^{t,p})$:
+\begin{equation}\label{eq:orth_inv}
+  \widetilde{Y}^{(a,k)}_{i-k, j-k}
+  \;=\; \frac{1}{D_{i,j,a,k}} \sum_{t, p} \widetilde{\alpha}(i, j, t, p, a, k)\, y_{i,j}^{t,p},
+  \qquad
+  D_{i,j,a,k} = \sum_{t, p} \frac{\widetilde{\alpha}(i, j, t, p, a, k)^2}{\gamma_{i,j}^{t,p}} \in \Q_{>0},
+\end{equation}
+where the forward tuple map $y_{i,j}^{t,p} = \sum_{a,k} (\widetilde{\alpha}(i,j,t,p,a,k)/\gamma_{i,j}^{t,p})\,\widetilde{Y}^{(a,k)}_{i-k,j-k}$ is inverted directly without matrix factorization and the squared norm admits the closed form (Appendix~\ref{app:offline})
+\begin{equation}\label{eq:D_closed}
+  D_{i,j,a,k}
+  \;=\; \frac{\binom{n+a-2k}{i-k}\binom{n+a-2k}{j-k}}
+        {3^{i+j}\binom{n}{a} 2^a \bigl(\binom{n-a}{k-a} - \binom{n-a}{k-a-1}\bigr)}
+\end{equation}
+(with out-of-range binomials set to $0$). Equation~\eqref{eq:D_closed} immediately implies that for every $n \ge 1$, every prime factor of $\operatorname{num}(D_{i,j,a,k})$ is at most $n + a - 2k \le n$ (explicitly, $\operatorname{lcm}\operatorname{num}(D_{i,j,a,k})$ has $15$ digits with largest prime $19$ at $n \in \{20, 22\}$, and $19$ digits with largest prime $23$ at $n = 25$), yielding a fast zero-inversion rational projection pipeline:
+\begin{enumerate}
+  \item From the 106-bit dual solution, compute 50-digit tuple values $y_{i,j}^{t,p}$ for all valid $(t, p)$ (even and odd $e = t - p$).
+  \item Round $Q_k$, $C_j$, and symmetric $y_{i,j}^{t,p} = y_{j,i}^{t,p}$ to a fixed decimal denominator $10^r$.
+  \item For each active non-origin even-parity orbit $o \ne ((0, 0, 0), 0)$, compute its exact rational residual $r_o \in \Q$ (defined in~\eqref{eq:orbit_res}) and subtract $r_o / |o|$ uniformly from every tuple in $o$ (preserving $y_{i,j}^{t,p} = y_{j,i}^{t,p}$ and forcing $r_o = 0$ identically in $\Q$); also evaluate the origin objective $r_{((0,0,0),0)}$ and verify the strict negativity condition $r_{((0,0,0),0)} < 0$ (rejecting and retrying at higher rounding precision $r$ if $r_{((0,0,0),0)} \ge 0$).
+  \item Apply~\eqref{eq:orth_inv} to obtain exact rational blocks $\widetilde{Y}_{\Q}^{(a,k)}$ and rescale by $(D^{(a,k)})^{-2}$ on both sides, setting $(W_{\Q}^{(a,k)})_{r_1,r_2} = (\widetilde{Y}_{\Q}^{(a,k)})_{r_1,r_2} / 3^{w_{r_1} + w_{r_2}}$; verify strict positive definiteness of every block via exact rational $LDL^\top$ factorization (retrying at higher $r$ if any pivot is nonpositive). Let $F = 4^n n!$ and pick a common positive denominator-clearing integer $L > 0$ so that $W_{\mathrm{int}}^{(a,k)} = L W_{\Q}^{(a,k)}$, $Q_{\mathrm{int},k} = L F Q_k$, and $C_{\mathrm{int},j} = L F C_j$ are all exact integers (optionally divided by their positive greatest common divisor). Together with $r_o = 0$ for $o \ne ((0,0,0),0)$ and $W_{\mathrm{int}}^{(a,k)} \succeq 0$, this yields the weak-duality contradiction $0 \le L_{\mathrm{dual}} = L F\, r_{((0,0,0),0)} < 0$ for any hypothetical $((n, K, \delta))_2$ projector.
+  \item Compute high-precision Cholesky factors $G$ of diagonally shifted matrices $W - \alpha \operatorname{diag}(W)$ and round $R = \operatorname{round}(S G)$ at the first successful scale $S = 10^{p_S}$ in the tested sequence $p_S \ge 1$ for which the residual matrix $E = S^2 W - \mathrm{DEN} \cdot R R^\top$ (with $\mathrm{DEN} = 1$) satisfies the signed diagonal-dominance condition $E_{ii} \ge \sum_{j \ne i} |E_{ij}|$.
+\end{enumerate}
+
+For all four general $n \in \{20, 22\}$ certificates, $S = 10$ ($S^2 = 100$) already achieves exact integer diagonal dominance across every block; for the 25-qubit pure certificate, $S \in \{10, 10^3\}$ suffices across all $182$ blocks (specifically $S = 10$ on $181$ blocks and $S = 10^3$ on one block).
+
+\section{Frontier Bounds at \texorpdfstring{$n = 20\text{--}25$}{n = 20-25} and Exact Rains Shadow LP Comparison}
+
+For a general $((n, K, \delta))_2$ quantum code, the normalized Rains shadow LP \cite{Rains1999} seeks a nonnegative vector $A = (A_0, \dots, A_n) \in \R_{\ge 0}^{n+1}$ with $A_0 = 1$, $\sum_{i=0}^n A_i = 2^n / K$, dual enumerator $B_j = \frac{K}{2^n}\sum_{i=0}^n K_j(i; n) A_i$ satisfying $B_j = A_j$ ($0 \le j < \delta$) and $B_j \ge A_j$ ($\delta \le j \le n$), and shadow enumerator $S_j = 2^{-n}\sum_{i=0}^n (-1)^i K_j(i; n) A_i \ge 0$ ($0 \le j \le n$); pure codes additionally impose $A_j = 0$ for $0 < j < \delta$, and self-dual codes ($K = 1$) impose $B_j = A_j$ for all $j$.
+
+Table~\ref{tab:frontier} summarizes our five newly certified $n = 20\text{--}25$ projector non-existence theorems together with their certificate dimensions and exact-rational Rains shadow LP comparisons.
+
+\begin{table}[t]
+\centering
+\caption{Formally verified $n = 20\text{--}25$ quantum error-correcting code non-existence theorems in Pure Lean~4 (\texttt{v4.36.0}), certificate statistics, and external exact-rational Rains shadow LP comparisons.}
+\label{tab:frontier}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Lean Theorem (\texttt{QECC.*}) & Code & Type & Corollary & Shadow LP & Blocks & Max Dim & Max $S$ \\
+\midrule
+\texttt{no\_pure\_qecc\_25\_1\_10} & $((25, 1, 10))_2$ & Pure & Infeasible & Feasible$^\dagger$ & 182 & 17 & $10^3$ \\
+\texttt{no\_qecc\_20\_11\_7} & $((20, 11, 7))_2$ & General & $K_{\max} \le 10^\star$ & $K_{\mathrm{LP}} = 11$ & 121 & 21 & $10^1$ \\
+\texttt{no\_qecc\_20\_3658\_4} & $((20, 3658, 4))_2$ & General & $K_{\max} \le 3657^\star$ & $K_{\mathrm{LP}} = 4025$ & 121 & 21 & $10^1$ \\
+\texttt{no\_qecc\_22\_1500\_5} & $((22, 1500, 5))_2$ & General & $K_{\max} \le 1499$ & $K_{\mathrm{LP}} = 1710$ & 144 & 23 & $10^1$ \\
+\texttt{no\_qecc\_22\_54000\_3} & $((22, 54000, 3))_2$ & General & $K_{\max} \le 53999$ & $K_{\mathrm{LP}} = 56433$ & 144 & 23 & $10^1$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{1.5mm}
+\footnotesize{$^\dagger$Exact rational self-dual shadow LP feasible witness verified in \code{data/lp\_shadow\_witnesses.json} (together with shortened pure $((24,2,9))_2$ LP witness \code{24\_2\_9\_pure}). $^\star$Unbundled 106-bit primal SDP probes observed feasibility at $K = 10$ for $(20,\cdot,7)$ and $K = 3657$ for $(20,\cdot,4)$; non-existence is formally proved in Lean at $K = 11$ and $K = 3658$.}
+\end{table}
+
+\paragraph{Non-existence of $9$-uniform $25$-qubit pure states and resolution of an earlier LP-shortening claim.}
+A celebrated sequence of Rains shadow LP blind spots occurs at $n = 6m + 1$, $\delta = 2m + 2$: $((7, 1, 4))_2$ (ruled out by Huber--G\"uhne--Siewert \cite{HuberGuhneSiewert2017}), $((13, 1, 6))_2$, and $((19, 1, 8))_2$ (certified over $\Q(\sqrt{3})$ in \cite{AnglesMunneHuber2026}). At $n = 25, \delta = 10$, the self-dual Rains shadow LP still admits a 3-parameter family of nonnegative rational solutions. Notably, Huber's doctoral dissertation \cite[\S5.11.4, p.~118 (PDF p.~130)]{Huber2017Thesis} claimed exclusion of $((25, 1, 10))_2$ by shortening to a purportedly LP-infeasible pure $((24, 2, 9))_2$ code. However, shortening our exact rational $((25, 1, 10))_2$ shadow-LP witness $A$ via $A'_i = \frac{25 - i}{25} A_i$ ($0 \le i \le 24$) yields an explicit exact rational solution (\code{24\_2\_9\_pure} in \code{data/lp\_shadow\_witnesses.json}) satisfying every pure $((24, 2, 9))_2$ Shor--Laflamme, Knill--Laflamme, and Rains shadow LP constraint with strictly positive minimum shadow coefficient $311 / 345600 > 0$. Thus the dissertation's shortening-LP justification does not establish non-existence. Theorem~\ref{thm:main}(1) (\code{QECC.no\_pure\_qecc\_25\_1\_10}) resolves the case unconditionally in Lean~4---without invoking the shadow equations $S_j = 0$ or $B_j = A_j$ for $j \ge 10$, using pure Knill--Laflamme vanishing ($P E_e P = 0$ for $0 < \wt(e) < 10$), the projector row-sum identities ($Q_{10}, \dots, Q_{25}$), the MacWilliams/Knill--Laflamme identities ($C_0, \dots, C_9$), and the $182$ Terwilliger-SDP blocks.
+
+\paragraph{General (additive and non-additive) $n = 20, 22$ improvements.}
+All four $n \in \{20, 22\}$ general theorems strictly tighten the exact Rains shadow LP upper bounds across arbitrary (possibly non-additive) quantum codes: $K_{\max}(20, 7) \le 10$ (beating $K_{\mathrm{LP}} = 11$), $K_{\max}(20, 4) \le 3657$ (reducing $K_{\mathrm{LP}} = 4025$ by $368$ codewords or $9.14\%$), $K_{\max}(22, 5) \le 1499$ (reducing $K_{\mathrm{LP}} = 1710$ by $211$ codewords or $12.34\%$), and $K_{\max}(22, 3) \le 53999$ (reducing $K_{\mathrm{LP}} = 56433$ by $2434$ codewords or $4.31\%$). For every case in Table~\ref{tab:frontier}, we verified in exact rational arithmetic both a primal feasible vector $A \in \Q_{\ge 0}^{n+1}$ at the target $K$ and at $K_{\mathrm{LP}}$ (\code{data/lp\_shadow\_witnesses.json}) and, for all four general cases, an exact rational Farkas dual infeasibility certificate at $K_{\mathrm{LP}} + 1$ (\code{data/lp\_shadow\_farkas\_infeas.json}, checked by \code{scripts/check\_offline\_metadata.py}). Letting $T_{ji} = 2^{-n} K_j(i; n)$ and $J = \operatorname{diag}((-1)^i)$, the Krawtchouk generating-function identities give $T^2 = I$ and $T J T = (-1)^n J T J$, so $B = K T A$ and $S = T J A$ satisfy $S(B) = (-1)^n K J S(A)$, i.e., $S_j(B) = (-1)^{n-j} K S_j(A)$. Consequently, if $(A, B)$ is feasible at $K > K' \ge 1$, then $A' = \alpha A + \beta B$ with $\alpha = \frac{K(K K' - 1)}{K'(K^2 - 1)} > 0$ and $\beta = \frac{K - K'}{K'(K^2 - 1)} > 0$ satisfies $\alpha + \beta = 1$, $\sum_i A'_i = 2^n / K'$, $B'_j - A'_j = \frac{K(K'^2 - 1)}{K'(K^2 - 1)}(B_j - A_j)$, and $S_j(A') = (\alpha + (-1)^{n-j} K \beta) S_j(A) \ge 0$ since $\alpha - K \beta = \frac{K(K'-1)}{K'(K-1)} \ge 0$. Thus infeasibility at $K_{\mathrm{LP}} + 1$ excludes every $K > K_{\mathrm{LP}}$, proving in exact $\Q$-arithmetic that $K_{\mathrm{LP}} \in \{11, 4025, 1710, 56433\}$ are the exact Rains shadow LP integer maxima and that the Rains shadow LP cannot refute any of our five parameter sets.
+
+\section{Pure Lean~4.36.0 Architecture and Multi-Kernel Verification}
+
+\subsection{Pure-\texorpdfstring{$\N$}{Nat} Kernel Engineering and Two-Stage Pair-Grouped Verification}
+
+External Lean~4 checkers (\code{nanoda\_bin}, \code{con-ron}) accelerate \code{Nat} primitives via native big-integer arithmetic, whereas naive \code{Int} arithmetic, Pascal recursion for \code{Nat.choose}, and \code{Decidable} typeclass dispatch slow kernel reduction dramatically. Our library (\code{QECC/}) achieves fast, low-memory multi-kernel verification through three design choices:
+\begin{enumerate}
+  \item \textbf{Pure-$\N$ signed arithmetic and $O(r)$ binomials:} Signed integers use an inductive pure-$\N$ type \code{SNat} (\code{p}/\code{m}), and binomials use $O(r)$ falling-factorial division (\code{chooseF} inside \code{evalAF}/\code{evalPF} and \code{chooseFast} inside \code{krawtchoukSNat}, both proved equal to \code{Nat.choose}), replacing $\binom{25}{12} \approx 5.2 \times 10^6$ Pascal steps with $25$ operations.
+  \item \textbf{Cholesky--Gershgorin PSD checks (\code{CholeskyNat.lean}, \code{DualEngine.lean}):} For each block $W$, the kernel checks symmetry and the signed row-by-row diagonal-dominance inequality $E_{ii} \ge \sum_{j \ne i} |E_{ij}|$ (which forces $E_{ii} \ge 0$) on $E = S^2 W - \mathrm{DEN} \cdot R R^\top$ (with $\mathrm{DEN} = 1$ across all $712$ blocks) via division-free \code{Nat} arithmetic in \code{checkRowNat}. Evaluating the primal PSD quadratic form on the two-coordinate test vectors $e_i \pm e_j$ yields $|E^{(a,k)}_{ij}| \le \frac{1}{2}(E^{(a,k)}_{ii} + E^{(a,k)}_{jj})$ and hence $\langle E, E^{(a,k)} \rangle \ge 0$; combining with $\langle R R^\top, E^{(a,k)} \rangle \ge 0$ yields $\langle W, E^{(a,k)} \rangle \ge 0$ without square roots or spectral theory in Lean.
+  \item \textbf{Two-stage pair-grouped weak duality (\code{FastVerify.lean}):} Instead of rescanning all $121$--$182$ blocks on every permutation of every orbit, we check an intermediate exact integer table $Y(u_1, u_2, u_3, e)$ once per unordered pair $u_1 \le u_2$ (extracting active blocks once per pair and caching $\mathrm{evalAF}(p, e, a)$ across consecutive blocks with equal $a$), then verify all canonical orbit cancellations against $Y$, $Q$, and $C$ in one fast pass exploiting $u_1 \leftrightarrow u_2$ symmetry.
+\end{enumerate}
+
+\subsection{Multi-Kernel Verification Protocol}
+
+The repository separates \code{Challenge.lean} from \code{Solution.lean} and ships schema \code{v0.4} metadata in \code{formalization.yaml}: the challenge file imports only Mathlib and defines Pauli matrices and Knill--Laflamme codes from scratch, whereas the solution proves all five theorems without importing the challenge. The script \code{scripts/verify\_all\_gates.sh} executes one preliminary Gate~0 followed by six verification gates (Gates~1--6, with Gate~6 subdivided into 6A and 6B) across three distinct Lean~4 kernel implementations (official Lean~4 kernel, \code{nanoda\_bin}, and \code{con-ron -{}-verified}):
+\begin{enumerate}
+  \setcounter{enumi}{-1}
+  \item \textbf{Gate~0 (Preliminary):} Dependency check (\code{lake exe cache get} if \code{.lake/\allowbreak packages} is absent), provenance logging (\code{tool\_\allowbreak versions.\allowbreak log}, checked against \code{lake-\allowbreak manifest.\allowbreak json}), pre-gate SHA-256 snapshot, schema validation of \code{formalization.\allowbreak yaml} (\code{docs/\allowbreak v0.4.\allowbreak schema.\allowbreak json}), and offline checks (\code{check\_\allowbreak offline\_\allowbreak metadata.\allowbreak py}).
+  \item \textbf{Gate~1:} Clean project build \code{lake -{}-wfail build Solution QECC} (deleting \code{.lake/build}, with prebuilt Mathlib \code{v4.36.0} dependencies; zero warnings, zero errors).
+  \item \textbf{Gate~2:} Timed axiom audit confirming all five theorems depend exclusively on the three standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+  \item \textbf{Gate~3:} Fresh official kernel replay \code{leanchecker -{}-fresh -v Solution}.
+  \item \textbf{Gate~4:} Isolated compilation of \code{Challenge.lean} and \code{leanexport} serialization of both modules.
+  \item \textbf{Gate~5:} External verification of \code{solution.ndjson} via \code{nanoda\_bin} (strict allowlist, $0$ errors; the challenge export intentionally retains \code{sorryAx} and is matched in Gate~6B).
+  \item \textbf{Gates~6A \& 6B:} Independent check of \code{solution.\allowbreak ndjson} via \code{con-ron -{}-verified} (Gate~6A), plus local unsandboxed \code{lake comparator} (with \code{-{}-inadvisably-\allowbreak no-\allowbreak sandbox}) matching isolated \code{challenge.\allowbreak ndjson} against \code{solution.\allowbreak ndjson} under the official Lean kernel (Gate~6B), followed by post-gate SHA-256 immutability verification (\code{diff -u}). Shipped \code{comparator.\allowbreak json} retains \code{"enable\_\allowbreak nanoda": true} for standard Linux \code{bwrap} runs (not exercised on macOS); the local script invokes \code{nanoda\_bin} directly in Gate~5 and passes an empty \code{external\_\allowbreak kernels} map to unsandboxed \code{lake comparator} in Gate~6B to avoid running \code{nanoda\_bin} twice.
+\end{enumerate}
+
+Table~\ref{tab:kernels} summarizes the single uninterrupted verification pass (Gate~0 + Gates~1--6) across all five theorems in \code{Solution.lean} (exports: $22\,\mathrm{MiB}$ challenge, $217\,\mathrm{MiB}$ solution).
+
+\begin{table}[t]
+\centering
+\caption{Observed single-run multi-kernel verification for all five $n = 20\text{--}25$ theorems in \code{Solution.lean} (\code{Lean v4.36.0} / \code{Mathlib v4.36.0}; prebuilt Mathlib dependencies).}
+\label{tab:kernels}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Gate / Kernel & Scope Checked & Wall Time & Peak RSS & Status \\
+\midrule
+\code{lake -{}-wfail build} (official) & Clean build (3,829 jobs, 0 warnings) & $229.8\,\mathrm{s}$ & $3.45\,\mathrm{GiB}$ & PASS \\
+\code{\#print axioms} (axiom audit) & All 5 theorems (3 standard axioms) & $2.0\,\mathrm{s}$ & $2.03\,\mathrm{GiB}$ & PASS \\
+\code{leanchecker -{}-fresh} (official) & Fresh kernel replay (\code{Solution}) & $859.2\,\mathrm{s}$ & $3.11\,\mathrm{GiB}$ & PASS \\
+\code{nanoda\_bin}$^\dagger$ (external \#1) & \code{solution.ndjson}: $19{,}212$ decls, 0 errors & $626.4\,\mathrm{s}$ & $4.19\,\mathrm{GiB}$ & PASS \\
+\code{con-ron -{}-verified}$^\dagger$ (ext.\ \#2) & \code{solution.ndjson}: $18{,}243$ decls (\code{-{}-jobs=2}) & $783.2\,\mathrm{s}$ & $4.44\,\mathrm{GiB}$ & PASS \\
+\code{lake comparator}$^\ddagger$ (official) & Isolated \code{Challenge} vs.\ \code{Solution} & $903.1\,\mathrm{s}$ & $1.17\,\mathrm{GiB}$ & PASS \\
+\bottomrule
+\end{tabular}
+\par\vspace{1.5mm}
+\footnotesize{$^\dagger$\code{con-ron} counts the $18{,}243$ non-\code{Quot} top-level records in \code{solution.ndjson} ($6{,}467$ definitions, $11{,}321$ theorems, $450$ inductive blocks, $3$ axioms, $2$ opaques; $30$ generated \code{Lean.Syntax} records are modelled in-process and not counted), whereas \code{nanoda\_bin} additionally counts $513$ constructors, $452$ recursors, and $4$ \code{Quot} constants ($19{,}212$ total). $^\ddagger$Run locally on macOS with \code{-{}-inadvisably-no-sandbox} and \code{external\_kernels: \{\}} (the shipped Linux \code{bwrap} sandbox path in \code{comparator.json} was not exercised on macOS); pre- and post-gate source SHA-256 manifests matched identically.}
+\end{table}
+
+\section{Conclusion}
+
+By combining an unconditional general-$n$ peeled-kernel Lean~4 proof of Terwilliger block positive semidefiniteness, zero-inversion closed-form orthogonal rational projection over the $\sqrt{3}$-free quaternary congruence, and pure-$\N$ pair-grouped kernel verification, we have extended certified Terwilliger-SDP bounds for binary quantum error-correcting codes with $\delta \ge 3$ to $n = 20\text{--}25$ qubits and delivered a self-contained, multi-kernel machine-checked formalization of the general-$n$ quaternary Terwilliger-SDP relaxation. Natural next steps include extending the offline synthesis solver to higher-precision quad-double arithmetic for $n = 26\text{--}31$ (such as $((31, 1, 12))_2$, which was likewise discussed via the same LP-shortening heuristic in \cite[\S5.11.4]{Huber2017Thesis}) and formalizing additional stabilizer-specific constraints in Lean~4.
+
+\paragraph{Methodology and AI-assistance disclosure.}
+Human-directed AI-assisted proof engineering and automated adversarial pre-release auditing were used during formalization and manuscript preparation; the five exported projector non-existence propositions in Theorem~\ref{thm:main} are independently machine-checked across three distinct Lean~4 kernel implementations with zero trust placed in any synthesis or authoring tool.
+
+\appendix
+\section{Offline Algebraic Derivations}\label{app:offline}
+
+All identities below govern offline certificate synthesis and lie outside Lean's trusted proof kernel.
+
+\paragraph{Forward tuple map and orbit residual.}
+Given dual blocks $\widetilde{Y}^{(a,k)}$ (for $0 \le a \le k \le \lfloor (n+a)/2 \rfloor$), projector multipliers $Q_k$ ($1 \le k \le n$), and Knill--Laflamme multipliers $C_j$ ($0 \le j < \delta$), define the forward tuple map on every valid $(i, j, t, p)$ by
+\begin{equation}\label{eq:fwd_map}
+  y_{i,j}^{t,p} \;=\; \sum_{a, k} \frac{\widetilde{\alpha}(i, j, t, p, a, k)}{\gamma_{i,j}^{t,p}}\,\widetilde{Y}^{(a,k)}_{i-k, j-k},
+\end{equation}
+summed over all admissible $(a, k)$ with $0 \le a \le k \le \min(i, j, \lfloor(n+a)/2\rfloor, n+a-\max(i,j))$. Each ordered tuple $(u_1, u_2, u_3, e)$ with even $e$ and valid $(t, p) = ((u_1+u_2+e-u_3)/2, (u_1+u_2-u_3-e)/2)$ belongs to a canonical $S_3$-orbit $o = ((s_1, s_2, s_3), e)$ indexed by the sorted triple $s_1 \le s_2 \le s_3$ of $\{u_1, u_2, u_3\}$ with multiplicity. Letting $n_o(k)$ count ordered tuples $(u_1, u_2, u_3, e) \in o$ with $u_3 = k$, the dual orbit residual on $o$ is
+\begin{align}\label{eq:orbit_res}
+  r_o &\;=\; \sum_{(i,j,t,p) \in o} y_{i,j}^{t,p}
+  \;+\; \sum_{k=1}^{n} Q_k \bigl(K\, n_o(k) - 2^n \mathbf{1}_{o = ((0,k,k),0)}\bigr) \nonumber\\
+  &\qquad +\; \sum_{w=0}^{n} \mathbf{1}_{o = ((0,w,w),0)} \sum_{j=0}^{\delta-1} C_j \bigl(K K_j(w; n) - 2^n \mathbf{1}_{w=j}\bigr).
+\end{align}
+For every active non-origin orbit $o \ne ((0, 0, 0), 0)$, subtracting $r_o / |o|$ uniformly from each tuple in $o$ preserves $y_{i,j}^{t,p} = y_{j,i}^{t,p}$ and forces $r_o = 0$ identically in $\Q$. On the origin orbit $o_0 = ((0, 0, 0), 0)$, weak duality requires the strict negativity check $r_{o_0} < 0$; clearing denominators by $L > 0$ with $F = 4^n n!$ gives integer certificate data $W_{\mathrm{int}} = L W_{\Q}$, $Q_{\mathrm{int}} = L F Q$, $C_{\mathrm{int}} = L F C$ and the exact contradiction $0 \le L_{\mathrm{dual}} = L F\, r_{o_0} < 0$.
+
+\paragraph{Derivation of the scaling identity~\eqref{eq:block_mult}.}
+Fix a realizable tuple $(i, j, t, p)$ with $e = t - p$ and an admissible block $(a, k)$ ($0 \le a \le k \le \min(i, j, \lfloor(n+a)/2\rfloor, n+a-\max(i,j))$). We treat the two cases $t < a$ and $t \ge a$ separately:
+\begin{itemize}
+  \item \emph{Case $t < a$:} Since $p + e = t < a$, for every $0 \le g \le a$ either $g > p$ or $a - g > e$, so $(p)_g (e)_{a-g} = 0$ and $\mathrm{evalAInt}(p, e, a) = 0$. Similarly, in~\eqref{eq:alpha_tilde_def}, $\beta(i-a, j-a, k-a, n-a, t-a)$ has $t - a < 0$ (and $\binom{u}{t-a} = 0$, or conventionally $\widetilde{\alpha} = 0$ whenever $t < a$), so both sides of~\eqref{eq:block_mult} vanish identically.
+  \item \emph{Case $t \ge a$:} Set $T = t - a \ge 0$, $Z = n + t - i - j \ge 0$, $X = i - t \ge 0$, $Y = j - t \ge 0$, and $k' = k - a \ge 0$. All factorials below are well-defined nonnegative integers. Rewriting $\binom{a}{g}(p)_g(e)_{a-g} = a!\binom{p}{g}\binom{e}{a-g}$ and matching binomial ratios yields the exact $a$-coordinate identity
+\[
+  \mathrm{evalAInt}(p, e, a)
+  \;=\; \frac{4^a\, p!\, e!}{(t-a)!\, 2^{t-p}}
+        \sum_{g=\max(0, p-(t-a))}^{\min(p, a)} (-1)^{a-g} \binom{a}{g}\binom{t-a}{p-g} 2^{t-a-p+g}.
+\]
+For the $k'$ binary-support pair coordinates on $m = n - a$ positions with $i' = i - a$, $j' = j - a$, $t' = t - a = T$, expanding $(1 - x)^{k'}$ in the Vandermonde identity on $\beta(i', j', k', m, t')$ (cf.\ \cite{Schrijver2005,GijswijtSchrijverTanaka2006}) gives the exact pair-coordinate identity
+\[
+  \mathrm{evalPInt}(T, Z, X, Y, k')
+  \;=\; \frac{2^{k'}\, T!\, Z!\, X!\, Y!}{(n+a-2k)!}\,\beta(i-a, j-a, k-a, n-a, t-a).
+\]
+Multiplying these two identities (noting $4^a \cdot 2^{k'} = 2^{a+k}$, $2^{2n-a-k} \cdot 2^{a+k} = 4^n$, and $T = t - a$) and substituting $\gamma_{i,j}^{t,p} = 3^{i+j-t} 2^{t-p} \frac{n!}{p!\, e!\, X!\, Y!\, Z!}$ cancels all factorials $p!, e!, X!, Y!, Z!, T!$ and the power $3^{-t}$, yielding
+\[
+  2^{2n - a - k} (n + a - 2k)!\,\mathrm{evalAInt}(p, e, a)\,\mathrm{evalPInt}(T, Z, X, Y, k')
+  \;=\; (4^n n!)\, 3^{i+j}\, \frac{\widetilde{\alpha}(i, j, t, p, a, k)}{\gamma_{i,j}^{t,p}},
+\]
+which is~\eqref{eq:block_mult}.
+\end{itemize}
+
+\paragraph{Derivation of weighted orthogonality~\eqref{eq:orth_inv} and closed-form norm~\eqref{eq:D_closed}.}
+In the Terwilliger algebra of $H(n, 4)$ \cite[\S3--4]{GijswijtSchrijverTanaka2006}, the irreducible block spaces are indexed by $(a, k)$ with $0 \le a \le k \le \lfloor(n+a)/2\rfloor$ and multiplicity $m_{a,k} = \binom{n}{a} 2^a \bigl(\binom{n-a}{k-a} - \binom{n-a}{k-a-1}\bigr)$. For fixed weights $(i, j)$, the orbital adjacency matrices $M_{i,j}^{t,p}$ (ranging over all valid $(t, p)$) are pairwise orthogonal under the Hilbert--Schmidt inner product with $\langle M_{i,j}^{t,p}, M_{i,j}^{t',p'} \rangle = \gamma_{i,j}^{t,p} \delta_{(t,p),(t',p')}$. The matrix-unit basis elements $E^{(a,k)}_{i,j}$ satisfy $\langle E^{(a,k)}_{i,j}, E^{(a',k')}_{i,j} \rangle = m_{a,k} \delta_{(a,k),(a',k')}$ and expand in the orbital basis with coefficients proportional to $(\sqrt{3})^{i+j} \widetilde{\alpha}(i, j, t, p, a, k) / \gamma_{i,j}^{t,p}$ normalized by $\bigl(\binom{n+a-2k}{i-k}\binom{n+a-2k}{j-k}\bigr)^{-1/2} m_{a,k}$. Taking Hilbert--Schmidt inner products of the rescaled $\sqrt{3}$-free basis vectors therefore yields exact orthogonality with respect to $\operatorname{diag}(\gamma_{i,j}^{t,p})$:
+\[
+  \sum_{t, p} \frac{\widetilde{\alpha}(i, j, t, p, a, k)\,\widetilde{\alpha}(i, j, t, p, a', k')}{\gamma_{i,j}^{t,p}}
+  \;=\; D_{i,j,a,k}\,\delta_{(a,k),(a',k')},
+\]
+with $D_{i,j,a,k}$ given in closed form by~\eqref{eq:D_closed}. Substituting~\eqref{eq:fwd_map} into~\eqref{eq:orth_inv} immediately recovers $\widetilde{Y}^{(a,k)}_{i-k, j-k}$ with zero matrix inversion, and since the numerator of~\eqref{eq:D_closed} is $\binom{n+a-2k}{i-k}\binom{n+a-2k}{j-k}$, every prime dividing $\operatorname{num}(D_{i,j,a,k})$ is at most $n + a - 2k \le n$ for every $n \ge 1$.
+
+\begin{thebibliography}{13}
+
+\bibitem{Shor1995}
+P.~W. Shor,
+\emph{Scheme for reducing decoherence in quantum computer memory},
+Phys. Rev. A \textbf{52} (1995), R2493--R2496.
+
+\bibitem{KnillLaflamme1997}
+E.~Knill and R.~Laflamme,
+\emph{Theory of quantum error-correcting codes},
+Phys. Rev. A \textbf{55} (1997), 900--911.
+
+\bibitem{Rains1998}
+E.~M. Rains,
+\emph{Quantum weight enumerators},
+IEEE Trans. Inf. Theory \textbf{44} (1998), 1388--1394.
+
+\bibitem{Rains1999}
+E.~M. Rains,
+\emph{Quantum shadow enumerators},
+IEEE Trans. Inf. Theory \textbf{45} (1999), 2361--2366.
+
+\bibitem{Schrijver2005}
+A.~Schrijver,
+\emph{New code upper bounds from the Terwilliger algebra and semidefinite programming},
+IEEE Trans. Inf. Theory \textbf{51} (2005), 2859--2866.
+
+\bibitem{GijswijtSchrijverTanaka2006}
+D.~Gijswijt, A.~Schrijver, and H.~Tanaka,
+\emph{New upper bounds for nonbinary codes based on the Terwilliger algebra and semidefinite programming},
+J. Combin. Theory Ser. A \textbf{113} (2006), 1719--1731.
+
+\bibitem{HuberGuhneSiewert2017}
+F.~Huber, O.~G\"uhne, and J.~Siewert,
+\emph{Absolutely maximally entangled states of seven qubits do not exist},
+Phys. Rev. Lett. \textbf{118} (2017), 200502.
+
+\bibitem{Huber2017Thesis}
+F.~Huber,
+\emph{Quantum States and their Marginals: From Multipartite Entanglement to Quantum Error-Correcting Codes},
+Doctoral Dissertation, University of Siegen (2017), URN: \texttt{urn:nbn:de:hbz:467-12725}, \url{https://dspace.ub.uni-siegen.de/handle/ubsi/1272}.
+
+\bibitem{GrasslCodetables}
+M.~Grassl,
+\emph{Bounds on the minimum distance of linear codes and quantum codes},
+\url{http://www.codetables.de}, accessed December 2026.
+
+\bibitem{AnglesMunneNemecHuber2024}
+G.~Angl\`es Munné, A.~Nemec, and F.~Huber,
+\emph{SDP bounds on quantum codes},
+IEEE Trans. Inf. Theory (2026), \href{https://doi.org/10.1109/TIT.2026.3764684}{doi:10.1109/TIT.2026.3764684}, arXiv:2408.10323.
+
+\bibitem{AnglesMunneHuber2026}
+G.~Angl\`es Munné and F.~Huber,
+\emph{SDP bounds on quantum codes: rational certificates},
+arXiv:2603.19901 (2026).
+
+\bibitem{Xiang2026}
+C.~Xiang,
+\emph{No General $((7, 26, 2))_2$ Quantum Error-Correcting Code Exists: A Machine-Checked Proof of $24 \le K_{\max}^{(2)}(7, 2) \le 25$},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25004277}{doi:10.5281/zenodo.25004277}.
+
+\bibitem{Xiang2026odd}
+C.~Xiang,
+\emph{Universal Analytic Upper Bounds Beyond Rains's Linear Programming Limit and Exact Rational Three-Copy Certificates for Odd-Length Distance-Two Binary Quantum Codes},
+Zenodo / Hexagon (2026), \href{https://doi.org/10.5281/zenodo.25102013}{doi:10.5281/zenodo.25102013}.
+
+\bibitem{Hashimoto2026}
+K.~Hashimoto,
+\emph{Integer-Congruent Quadruple-Distance Semidefinite Bounds, Fiber-Projected Cutting Planes, and Pure-Kernel Formal Certificates for Binary Codes},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24912735}{doi:10.5281/zenodo.24912735}.
+
+\end{thebibliography}
+
+\end{document}

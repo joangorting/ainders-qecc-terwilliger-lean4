@@ -1,0 +1,226 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Purely Rational Terwilliger-SDP Upper Bounds for 20-25 Qubit Quantum Error-Correcting Codes Verified in Lean 4"
+  description: >-
+    Self-contained Lean 4.36.0 and Mathlib v4.36.0 formalization by Anders
+    Houlberg (Ainders Math Lab, Copenhagen, Denmark) proving five new projector
+    non-existence theorems for binary quantum error-correcting codes at n in
+    {20, 22, 25} qubits directly from the first-principles Knill-Laflamme
+    projector equations on (C^2)^{otimes n}, via a general-n unconditional
+    representation-theory-free proof of Terwilliger block positive
+    semidefiniteness and rational weak duality for the quaternary Terwilliger
+    SDP relaxation. The five machine-checked non-existence propositions are:
+    (1) no pure ((25, 1, 10))_2 quantum code projector (giving non-existence
+    of 9-uniform 25-qubit pure states as a mathematical corollary); (2) no
+    general ((20, 11, 7))_2 code projector (giving K_max(20, 7) <= 10 vs
+    Rains shadow LP bound 11); (3) no general ((20, 3658, 4))_2 code projector
+    (giving K_max(20, 4) <= 3657 vs Rains shadow LP bound 4025); (4) no general
+    ((22, 1500, 5))_2 code projector (giving K_max(22, 5) <= 1499 vs Rains
+    shadow LP bound 1710); and (5) no general ((22, 54000, 3))_2 code projector
+    (giving K_max(22, 3) <= 53999 vs Rains shadow LP bound 56433). All five
+    proofs build from explicit Pauli Kronecker matrices, Pauli completeness,
+    the triple-product Pauli moment matrix, the quantum MacWilliams identity,
+    an elementary general-n peeled-kernel proof of Terwilliger block positive
+    semidefiniteness, and pure-Nat Cholesky-Gershgorin PSD verification with
+    zero sorry in Solution, zero native_decide, zero floating-point trust, and
+    standard axioms only.
+  authors:
+    - "Anders Houlberg"
+  license: "MIT"
+  responsible_maintainers:
+    - "Anders Houlberg"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math.OC"
+    - "cs.IT"
+    - "cs.LO"
+  msc2020:
+    - "81P70"
+    - "94B65"
+    - "90C22"
+    - "68V20"
+
+sources:
+  - title: "Purely Rational Terwilliger-SDP Upper Bounds for 20-25 Qubit Quantum Error-Correcting Codes Verified in Lean 4"
+    authors:
+      - "Anders Houlberg"
+    id: "qecc-terwilliger-lean4-2026"
+    type: "other"
+    location: "Theorem 1.1"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+    note: >-
+      Author companion manuscript distributed alongside this repository
+      together with exact rational Rains shadow LP feasibility witnesses
+      (data/lp_shadow_witnesses.json, including the shortened pure ((24,2,9))_2
+      witness), exact rational Farkas LP infeasibility certificates at K_LP + 1
+      (data/lp_shadow_farkas_infeas.json), and offline metadata verifier
+      (scripts/check_offline_metadata.py).
+  - title: "SDP bounds on quantum codes: rational certificates"
+    authors:
+      - "Gerard Angles Munne"
+      - "Felix Huber"
+    id: "arXiv:2603.19901"
+    type: "paper"
+    location: "https://arxiv.org/abs/2603.19901"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Prior state of the art for exact algebraic Terwilliger-SDP certificates
+      on binary quantum codes (over Q(sqrt(3)), covering 6 <= n <= 19 without
+      proof-assistant formalization).
+  - title: "SDP bounds on quantum codes"
+    authors:
+      - "Gerard Angles Munne"
+      - "Andrew Nemec"
+      - "Felix Huber"
+    id: "10.1109/TIT.2026.3764684"
+    type: "paper"
+    location: "https://doi.org/10.1109/TIT.2026.3764684"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      IEEE Trans. Inf. Theory (2026), arXiv:2408.10323; state-polynomial SDP
+      hierarchy and Terwilliger-algebra block diagonalization for binary
+      quantum codes.
+  - title: "No General ((7, 26, 2))_2 Quantum Error-Correcting Code Exists: A Machine-Checked Proof of 24 <= K_max^(2)(7, 2) <= 25"
+    authors:
+      - "Chucheng Xiang"
+    id: "10.5281/zenodo.25004277"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.25004277"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Prior 2026 Lean 4 formalization of a three-copy SDP non-existence bound
+      for the 7-qubit distance-2 code ((7, 26, 2))_2; introduced the quantum
+      diagonal congruence D_i = 3^{-i/2} eliminating sqrt(3) and a conditional
+      block-PSD lemma discharged for n in {6, 7}, whereas the present work
+      gives an unconditional general-n peeled-kernel PSD proof, closed-form
+      orthogonal rational projection, and n = 20-25 bounds (delta in {3,4,5,7,10}).
+  - title: "Universal Analytic Upper Bounds Beyond Rains's Linear Programming Limit and Exact Rational Three-Copy Certificates for Odd-Length Distance-Two Binary Quantum Codes"
+    authors:
+      - "Chucheng Xiang"
+    id: "10.5281/zenodo.25102013"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.25102013"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Concurrent 2026 preprint giving analytic bounds and Python-verified
+      rational three-copy SDP certificates for odd-length distance-2 codes
+      (without Lean 4 formalization and restricted to distance delta = 2).
+  - title: "Integer-Congruent Quadruple-Distance Semidefinite Bounds, Fiber-Projected Cutting Planes, and Pure-Kernel Formal Certificates for Binary Codes"
+    authors:
+      - "Katsutoshi Hashimoto"
+    id: "10.5281/zenodo.24912735"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.24912735"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Related 2026 work on classical binary codes A(n, d) using an analogous
+      positive diagonal congruence in the classical binary setting; provides
+      Lean-certified classical benchmark bounds (e.g., A(18, 6) <= 682) while
+      verifying its quadruple-distance SDP certificate (A(18, 6) <= 672) via a
+      standalone Python checker (distinct from quantum codes ((n, K, delta))_2
+      and the Lean-certified Terwilliger-SDP bounds here).
+  - title: "Quantum States and their Marginals: From Multipartite Entanglement to Quantum Error-Correcting Codes"
+    authors:
+      - "Felix Huber"
+    id: "urn:nbn:de:hbz:467-12725"
+    type: "other"
+    location: "Section 5.11.4, p. 118 (PDF p. 130)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Doctoral dissertation, University of Siegen (2017), handle
+      https://dspace.ub.uni-siegen.de/handle/ubsi/1272; claims exclusion of
+      ((25, 1, 10))_2 by shortening to pure ((24, 2, 9))_2 and asserting LP
+      infeasibility, which is refuted by the exact rational shortened witness
+      24_2_9_pure in data/lp_shadow_witnesses.json.
+  - title: "Quantum shadow enumerators"
+    authors:
+      - "Eric M. Rains"
+    id: "10.1109/18.796376"
+    type: "paper"
+    location: "https://doi.org/10.1109/18.796376"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      IEEE Trans. Inf. Theory 45(7), 1999, 2361-2366; Rains shadow linear
+      programming relaxation baseline.
+  - title: "Absolutely maximally entangled states of seven qubits do not exist"
+    authors:
+      - "Felix Huber"
+      - "Otfried Guhne"
+      - "Jens Siewert"
+    id: "10.1103/PhysRevLett.118.200502"
+    type: "paper"
+    location: "https://doi.org/10.1103/PhysRevLett.118.200502"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Phys. Rev. Lett. 118, 200502 (2017); first non-existence proof in the
+      mod-6 sequence ((7,1,4)), ((13,1,6)), ((19,1,8)), ((25,1,10)).
+
+related_formalizations: []
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "AI-assisted Lean 4 formalization workflow"
+      tool_setup: >-
+        Human-directed Lean 4.36.0 proof engineering, 106-bit double-double
+        interior-point SDP synthesis, closed-form orthogonal Terwilliger
+        inverse rational projection, pure-Nat Cholesky-Gershgorin certificate
+        generation, and blind adversarial pre-release auditing.
+  notes: >-
+    Directed, supervised, and maintained by Anders Houlberg (ORCID
+    0009-0001-5943-3957, Ainders Math Lab, Copenhagen, Denmark). Verified via
+    scripts/verify_all_gates.sh (preliminary Gate 0 + six verification gates,
+    Gates 1-6 with 6A/6B) across three distinct Lean 4 kernel implementations:
+    official Lean 4 kernel (lake --wfail build with prebuilt Mathlib
+    dependencies, timed #print axioms, leanchecker --fresh -v Solution, and
+    local unsandboxed lake comparator --inadvisably-no-sandbox matching
+    isolated Challenge.lean against Solution.lean), nanoda_bin on
+    solution.ndjson (strict allowlist, 0 errors), and con-ron --verified on
+    solution.ndjson.
+
+review:
+  status: "agent-reviewed (human peer review pending)"
+  reviewers:
+    - "Zero-prior-context automated adversarial reviews completed prior to this frozen verification snapshot; not human peer review"
+  notes: >-
+    No external human peer review has been performed. All five exported
+    projector non-existence propositions are independently checked across three
+    distinct Lean 4 kernel implementations with zero sorry, zero native_decide,
+    and standard axioms only.
+
+alignment:
+  namespace: "QECC"
+  statements:
+    - source: "Non-existence of any pure ((25, 1, 10))_2 quantum code projector (implying non-existence of 9-uniform 25-qubit pure states as a mathematical corollary)"
+      lean: "QECC.no_pure_qecc_25_1_10"
+      module: "Solution"
+      status: "proved"
+    - source: "Non-existence of any general ((20, 11, 7))_2 quantum code projector (implying K_max(20, 7) <= 10 by subcode monotonicity)"
+      lean: "QECC.no_qecc_20_11_7"
+      module: "Solution"
+      status: "proved"
+    - source: "Non-existence of any general ((20, 3658, 4))_2 quantum code projector (implying K_max(20, 4) <= 3657 by subcode monotonicity)"
+      lean: "QECC.no_qecc_20_3658_4"
+      module: "Solution"
+      status: "proved"
+    - source: "Non-existence of any general ((22, 1500, 5))_2 quantum code projector (implying K_max(22, 5) <= 1499 by subcode monotonicity)"
+      lean: "QECC.no_qecc_22_1500_5"
+      module: "Solution"
+      status: "proved"
+    - source: "Non-existence of any general ((22, 54000, 3))_2 quantum code projector (implying K_max(22, 3) <= 53999 by subcode monotonicity)"
+      lean: "QECC.no_qecc_22_54000_3"
+      module: "Solution"
+      status: "proved"

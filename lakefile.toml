@@ -1,0 +1,28 @@
+name = "qecc_terwilliger_sdp"
+version = "0.1.0"
+description = "Rational Terwilliger-SDP upper bounds and Pure Lean 4.36.0 kernel-verified non-existence proofs for n = 20..25 binary quantum error-correcting codes"
+license = "MIT"
+keywords = ["quantum-error-correction", "coding-theory", "semidefinite-programming", "terwilliger-algebra", "formal-verification"]
+defaultTargets = ["QECC", "Solution"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "QECC"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

@@ -1,0 +1,23 @@
+WARNING: Sandbox disabled, this run is not trustworthy.
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+      903.05 real       858.65 user         6.27 sys
+          1255915520  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              105660  page reclaims
+                  19  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  17  voluntary context switches
+              113321  involuntary context switches
+         93136592070  instructions retired
+         21883481455  cycles elapsed
+           398771304  peak memory footprint
+GATE_6B_COMPARATOR: PASS (exit 0)

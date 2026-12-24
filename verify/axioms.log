@@ -1,0 +1,24 @@
+'QECC.no_pure_qecc_25_1_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QECC.no_qecc_20_11_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QECC.no_qecc_20_3658_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QECC.no_qecc_22_1500_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QECC.no_qecc_22_54000_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+        2.01 real         0.82 user         1.08 sys
+          2176532480  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              251479  page reclaims
+                 201  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 684  voluntary context switches
+                3073  involuntary context switches
+          3372491540  instructions retired
+          1390921832  cycles elapsed
+           128857232  peak memory footprint
+AXIOM GATE PASS: {'QECC.no_pure_qecc_25_1_10': ['Classical.choice', 'Quot.sound', 'propext'], 'QECC.no_qecc_20_11_7': ['Classical.choice', 'Quot.sound', 'propext'], 'QECC.no_qecc_20_3658_4': ['Classical.choice', 'Quot.sound', 'propext'], 'QECC.no_qecc_22_1500_5': ['Classical.choice', 'Quot.sound', 'propext'], 'QECC.no_qecc_22_54000_3': ['Classical.choice', 'Quot.sound', 'propext']}

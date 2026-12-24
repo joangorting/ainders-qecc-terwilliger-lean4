@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Purely Rational Terwilliger-SDP Upper Bounds for 20-25 Qubit Quantum Error-Correcting Codes Verified in Lean 4"
+message: "If you use this formalization or the certified quantum code bounds, please cite this work."
+type: software
+authors:
+  - family-names: "Houlberg"
+    given-names: "Anders"
+    affiliation: "Ainders Math Lab, Copenhagen, Denmark"
+    orcid: "https://orcid.org/0009-0001-5943-3957"
+license: "MIT"
+date-released: "2026-12-24"
+keywords:
+  - "quantum error-correcting codes"
+  - "Terwilliger algebra"
+  - "semidefinite programming"
+  - "Lean 4"
+  - "formal verification"
+  - "k-uniform states"

@@ -1,0 +1,7 @@
+BUILD_CMD=SOURCE_DATE_EPOCH=1798070400 tectonic -X compile qecc_terwilliger_lean4.tex --print
+SOURCE_DATE_EPOCH=1798070400
+UTC_DATE=2026-12-24T00:00:00Z
+TECTONIC_VERSION=Tectonic 0.17.0
+NOTE=Tectonic runs multi-pass TeX automatically; pass 1 resolves cross-references and citations (log rerun trigger message may cite .out or .aux between runs), while the final pass completes with 0 warnings and 0 overfull/underfull boxes and both runs produce bit-identical PDFs.
+TEX_SHA256=053a5a2708f07519762d13102611304a202e6c8ca1f4cca5b5a1df61e09ebaa3
+PDF_SHA256=55d68cf941362ea242993a77bc7c7c07e4ab6803c36d7fe5950282f3e53d86d0

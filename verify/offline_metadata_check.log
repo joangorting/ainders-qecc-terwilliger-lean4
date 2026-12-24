@@ -1,0 +1,11 @@
+LP_SHADOW_WITNESSES: PASS (12/12 exact Fraction witnesses verified, including shortened pure (24,2,9) with min(S)=311/345600)
+LP_SHADOW_FARKAS_INFEAS: PASS (4/4 exact Fraction dual infeasibility certificates at K_LP + 1)
+CERT_BLOCK_METADATA: PASS (712/712 distinct admissible blocks: mult == 2^(2n-a-k)(n+a-2k)!, DEN == 1)
+SCALING_AND_ORTHO_EXHAUSTIVE_N6: PASS (900 scaling tuples, 515 block inner products + closed-form D, i <= j)
+SCALING_AND_ORTHO_EXHAUSTIVE_N8: PASS (3025 scaling tuples, 1660 block inner products + closed-form D, i <= j)
+SCALING_AND_ORTHO_SAMPLED_N20: PASS (5877 scaling tuples, 2997 block inner products + closed-form D)
+SCALING_AND_ORTHO_SAMPLED_N25: PASS (16993 scaling tuples, 8608 block inner products + closed-form D)
+SMOOTH_D_N20: PASS (lcm_num=669041678905600, digits=15, max_prime=19 <= 20)
+SMOOTH_D_N22: PASS (lcm_num=669041678905600, digits=15, max_prime=19 <= 22)
+SMOOTH_D_N25: PASS (lcm_num=4424038101763280000, digits=19, max_prime=23 <= 25)
+OFFLINE_METADATA_ALL_CHECKS: PASS

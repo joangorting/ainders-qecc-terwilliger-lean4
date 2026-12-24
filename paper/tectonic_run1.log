@@ -1,0 +1,342 @@
+note: "version 2" Tectonic command-line interface activated
+note: Running TeX ...
+(qecc_terwilliger_lean4.tex
+LaTeX2e <2021-11-15> patch level 1
+L3 programming layer <2022-02-24> (article.cls
+Document Class: article 2021/10/04 v1.4n Standard LaTeX document class
+(size11.clo)) (geometry.sty (keyval.sty) (ifvtex.sty (iftex.sty))) (fontenc.sty
+(t1lmr.fd)) (lmodern.sty) (microtype.sty (etoolbox.sty) (microtype-xetex.def)
+(microtype.cfg)) (amsmath.sty
+For additional information on amsmath, use the `?' option.
+(amstext.sty (amsgen.sty)) (amsbsy.sty) (amsopn.sty)) (amssymb.sty
+(amsfonts.sty)) (amsthm.sty) (mathtools.sty (calc.sty) (mhsetup.sty))
+(booktabs.sty) (array.sty) (xcolor.sty (color.cfg) (xetex.def)) (hyperref.sty
+(ltxcmds.sty) (pdftexcmds.sty (infwarerr.sty)) (kvsetkeys.sty)
+(kvdefinekeys.sty) (pdfescape.sty) (hycolor.sty) (letltxmacro.sty) (auxhook.sty
+) (kvoptions.sty) (pd1enc.def) (intcalc.sty) (etexcmds.sty) (puenc.def)
+(url.sty) (bitset.sty (bigintcalc.sty)) (atbegshi-ltx.sty)) (hxetex.def
+(stringenc.sty) (rerunfilecheck.sty (atveryend-ltx.sty) (uniquecounter.sty)))
+(l3backend-xetex.def)
+No file qecc_terwilliger_lean4.aux.
+(ts1cmr.fd)
+*geometry* driver: auto-detecting
+*geometry* detected driver: xetex
+(mt-cmr.cfg) (graphicx.sty (graphics.sty (trig.sty) (graphics.cfg)))
+(nameref.sty (refcount.sty) (gettitlestring.sty))
+
+Package hyperref Warning: Rerun to get /PageLabels entry.
+
+(ot1lmr.fd) (omllmm.fd) (omslmsy.fd) (omxlmex.fd) (umsa.fd) (mt-msa.cfg)
+(umsb.fd) (mt-msb.cfg) (t1lmtt.fd)
+
+LaTeX Warning: Citation `Shor1995' on page 1 undefined on input line 48.
+
+
+LaTeX Warning: Citation `KnillLaflamme1997' on page 1 undefined on input line 4
+8.
+
+
+LaTeX Warning: Citation `Rains1998' on page 1 undefined on input line 48.
+
+
+LaTeX Warning: Citation `Rains1999' on page 1 undefined on input line 48.
+
+
+LaTeX Warning: Citation `GrasslCodetables' on page 1 undefined on input line 48
+.
+
+
+LaTeX Warning: Citation `Rains1999' on page 1 undefined on input line 48.
+
+
+LaTeX Warning: Citation `AnglesMunneNemecHuber2024' on page 1 undefined on inpu
+t line 50.
+
+
+LaTeX Warning: Citation `Schrijver2005' on page 1 undefined on input line 50.
+
+
+LaTeX Warning: Citation `GijswijtSchrijverTanaka2006' on page 1 undefined on in
+put line 50.
+
+
+LaTeX Warning: Citation `AnglesMunneHuber2026' on page 1 undefined on input lin
+e 50.
+
+
+LaTeX Warning: Citation `Xiang2026' on page 1 undefined on input line 52.
+
+
+LaTeX Warning: Citation `Xiang2026odd' on page 1 undefined on input line 52.
+
+
+LaTeX Warning: Citation `Hashimoto2026' on page 1 undefined on input line 52.
+
+[1]
+
+LaTeX Warning: Reference `prop:subcode' on page 2 undefined on input line 73.
+
+
+LaTeX Warning: Reference `thm:main' on page 2 undefined on input line 77.
+
+
+LaTeX Warning: Reference `prop:subcode' on page 2 undefined on input line 77.
+
+
+LaTeX Warning: Reference `prop:rational' on page 2 undefined on input line 77.
+
+
+LaTeX Warning: Reference `eq:block_mult' on page 2 undefined on input line 77.
+
+
+LaTeX Warning: Reference `eq:orth_inv' on page 2 undefined on input line 77.
+
+
+LaTeX Warning: Reference `app:offline' on page 2 undefined on input line 77.
+
+
+LaTeX Warning: Citation `GrasslCodetables' on page 2 undefined on input line 77
+.
+
+
+LaTeX Warning: Citation `HuberGuhneSiewert2017' on page 2 undefined on input li
+ne 77.
+
+
+LaTeX Warning: Citation `Huber2017Thesis' on page 2 undefined on input line 77.
+
+
+
+LaTeX Warning: Citation `AnglesMunneNemecHuber2024' on page 2 undefined on inpu
+t line 77.
+
+
+LaTeX Warning: Citation `AnglesMunneHuber2026' on page 2 undefined on input lin
+e 77.
+
+
+LaTeX Warning: Citation `Xiang2026' on page 2 undefined on input line 77.
+
+
+LaTeX Warning: Citation `Xiang2026odd' on page 2 undefined on input line 77.
+
+
+LaTeX Warning: Citation `Hashimoto2026' on page 2 undefined on input line 77.
+
+[2] [3]
+
+LaTeX Warning: Citation `GijswijtSchrijverTanaka2006' on page 4 undefined on in
+put line 130.
+
+
+LaTeX Warning: Citation `AnglesMunneNemecHuber2024' on page 4 undefined on inpu
+t line 130.
+
+
+LaTeX Warning: Citation `AnglesMunneHuber2026' on page 4 undefined on input lin
+e 130.
+
+
+LaTeX Warning: Citation `GijswijtSchrijverTanaka2006' on page 4 undefined on in
+put line 141.
+
+
+LaTeX Warning: Citation `AnglesMunneNemecHuber2024' on page 4 undefined on inpu
+t line 141.
+
+
+LaTeX Warning: Citation `AnglesMunneHuber2026' on page 4 undefined on input lin
+e 141.
+
+
+LaTeX Warning: Citation `AnglesMunneHuber2026' on page 4 undefined on input lin
+e 141.
+
+
+LaTeX Warning: Citation `Xiang2026' on page 4 undefined on input line 141.
+
+
+LaTeX Warning: Citation `Hashimoto2026' on page 4 undefined on input line 141.
+
+
+LaTeX Warning: Citation `Xiang2026' on page 4 undefined on input line 143.
+
+[4]
+
+LaTeX Warning: Reference `eq:terw_kernel' on page 5 undefined on input line 177
+.
+
+
+LaTeX Warning: Reference `eq:terw_kernel' on page 5 undefined on input line 181
+.
+
+
+LaTeX Warning: Reference `app:offline' on page 5 undefined on input line 181.
+
+[5]
+
+LaTeX Warning: Reference `prop:rational' on page 6 undefined on input line 186.
+
+
+
+LaTeX Warning: Reference `eq:block_mult' on page 6 undefined on input line 186.
+
+
+
+LaTeX Warning: Reference `eq:block_mult' on page 6 undefined on input line 186.
+
+
+
+LaTeX Warning: Reference `eq:D_closed' on page 6 undefined on input line 186.
+
+
+LaTeX Warning: Citation `AnglesMunneHuber2026' on page 6 undefined on input lin
+e 192.
+
+
+LaTeX Warning: Reference `app:offline' on page 6 undefined on input line 196.
+
+
+LaTeX Warning: Reference `app:offline' on page 6 undefined on input line 203.
+
+
+LaTeX Warning: Reference `eq:D_closed' on page 6 undefined on input line 209.
+
+[6]
+
+LaTeX Warning: Reference `eq:orbit_res' on page 7 undefined on input line 213.
+
+
+LaTeX Warning: Reference `eq:orth_inv' on page 7 undefined on input line 214.
+
+
+LaTeX Warning: Citation `Rains1999' on page 7 undefined on input line 222.
+
+
+LaTeX Warning: Reference `tab:frontier' on page 7 undefined on input line 224.
+
+
+LaTeX Warning: Citation `HuberGuhneSiewert2017' on page 7 undefined on input li
+ne 248.
+
+
+LaTeX Warning: Citation `AnglesMunneHuber2026' on page 7 undefined on input lin
+e 248.
+
+
+LaTeX Warning: Citation `Huber2017Thesis' on page 7 undefined on input line 248
+.
+
+
+LaTeX Warning: Reference `thm:main' on page 7 undefined on input line 248.
+
+[7]
+
+LaTeX Warning: Reference `tab:frontier' on page 8 undefined on input line 251.
+
+[8]
+
+LaTeX Warning: Reference `tab:kernels' on page 9 undefined on input line 278.
+
+
+LaTeX Warning: Citation `Huber2017Thesis' on page 9 undefined on input line 304
+.
+
+[9]
+
+LaTeX Warning: Reference `thm:main' on page 10 undefined on input line 307.
+
+[10]
+
+LaTeX Warning: Reference `eq:block_mult' on page 11 undefined on input line 328
+.
+
+
+LaTeX Warning: Reference `eq:alpha_tilde_def' on page 11 undefined on input lin
+e 330.
+
+
+LaTeX Warning: Reference `eq:block_mult' on page 11 undefined on input line 330
+.
+
+
+LaTeX Warning: Citation `Schrijver2005' on page 11 undefined on input line 337.
+
+
+
+LaTeX Warning: Citation `GijswijtSchrijverTanaka2006' on page 11 undefined on i
+nput line 337.
+
+
+LaTeX Warning: Reference `eq:block_mult' on page 11 undefined on input line 347
+.
+
+
+LaTeX Warning: Reference `eq:orth_inv' on page 11 undefined on input line 351.
+
+
+LaTeX Warning: Reference `eq:D_closed' on page 11 undefined on input line 351.
+
+
+LaTeX Warning: Citation `GijswijtSchrijverTanaka2006' on page 11 undefined on i
+nput line 351.
+
+[11]
+
+LaTeX Warning: Reference `eq:D_closed' on page 12 undefined on input line 356.
+
+
+LaTeX Warning: Reference `eq:fwd_map' on page 12 undefined on input line 356.
+
+
+LaTeX Warning: Reference `eq:orth_inv' on page 12 undefined on input line 356.
+
+
+LaTeX Warning: Reference `eq:D_closed' on page 12 undefined on input line 356.
+
+[12] (qecc_terwilliger_lean4.aux)
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+
+Package rerunfilecheck Warning: File `qecc_terwilliger_lean4.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+ )
+Output written on qecc_terwilliger_lean4.xdv (12 pages, 92548 bytes).
+Transcript written on qecc_terwilliger_lean4.log.
+note: Rerunning TeX because "qecc_terwilliger_lean4.out" changed ...
+(qecc_terwilliger_lean4.tex
+LaTeX2e <2021-11-15> patch level 1
+L3 programming layer <2022-02-24> (article.cls
+Document Class: article 2021/10/04 v1.4n Standard LaTeX document class
+(size11.clo)) (geometry.sty (keyval.sty) (ifvtex.sty (iftex.sty))) (fontenc.sty
+(t1lmr.fd)) (lmodern.sty) (microtype.sty (etoolbox.sty) (microtype-xetex.def)
+(microtype.cfg)) (amsmath.sty
+For additional information on amsmath, use the `?' option.
+(amstext.sty (amsgen.sty)) (amsbsy.sty) (amsopn.sty)) (amssymb.sty
+(amsfonts.sty)) (amsthm.sty) (mathtools.sty (calc.sty) (mhsetup.sty))
+(booktabs.sty) (array.sty) (xcolor.sty (color.cfg) (xetex.def)) (hyperref.sty
+(ltxcmds.sty) (pdftexcmds.sty (infwarerr.sty)) (kvsetkeys.sty)
+(kvdefinekeys.sty) (pdfescape.sty) (hycolor.sty) (letltxmacro.sty) (auxhook.sty
+) (kvoptions.sty) (pd1enc.def) (intcalc.sty) (etexcmds.sty) (puenc.def)
+(url.sty) (bitset.sty (bigintcalc.sty)) (atbegshi-ltx.sty)) (hxetex.def
+(stringenc.sty) (rerunfilecheck.sty (atveryend-ltx.sty) (uniquecounter.sty)))
+(l3backend-xetex.def) (qecc_terwilliger_lean4.aux) (ts1cmr.fd)
+*geometry* driver: auto-detecting
+*geometry* detected driver: xetex
+(mt-cmr.cfg) (graphicx.sty (graphics.sty (trig.sty) (graphics.cfg)))
+(nameref.sty (refcount.sty) (gettitlestring.sty)) (qecc_terwilliger_lean4.out)
+(qecc_terwilliger_lean4.out) (ot1lmr.fd) (omllmm.fd) (omslmsy.fd) (omxlmex.fd)
+(umsa.fd) (mt-msa.cfg) (umsb.fd) (mt-msb.cfg) (t1lmtt.fd) [1] [2] [3] [4]
+[5] [6] [7] [8] [9] [10] [11] [12] (qecc_terwilliger_lean4.aux) )
+Output written on qecc_terwilliger_lean4.xdv (12 pages, 107844 bytes).
+Transcript written on qecc_terwilliger_lean4.log.
+note: Running xdvipdfmx ...
+[1][2][3][4][5][6][7][8][9][10][11][12]184908 bytes written
+note: Writing `qecc_terwilliger_lean4.pdf` (180.57421875 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)

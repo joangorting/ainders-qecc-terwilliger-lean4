@@ -1,0 +1,24 @@
+# Lean / External Kernel Tool Provenance
+# All six binaries are bundled with the leanprover/lean4:v4.36.0 toolchain distribution.
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+
+# Binary SHA-256 Hashes (basenames)
+a4c5d3dfc1672faf014e59bd17724035259ff0d22a4ffbdf5a75e142f564817e  lean
+a0e516de0ba03a26cb90c80f06666022ef9de3f0943f8b26e9b902d229b43ebe  lake
+30ef5b70a29002c8835d6a44979876daad8c75380b7a95c05720750f403a0092  leanchecker
+f636fac376b5e32381aa32aa90e4a51e4092176b2a9ad28bc7d7c74d61237897  leanexport
+85daddc584afe0d8fa28e18d4c566219bc3c8ddd8b0d43b90285a8f5b35faf2c  nanoda_bin
+7465bff67f9fdb1313bae4ad3cd32a876b8271bd09143e28c78ed452649fa6b3  con-ron
+
+# .lake/packages Git Revisions (checked against lake-manifest.json)
+Cli  50810f72af7618bee62fe9800dc26e806c188703  manifest_match=OK  dirty_files=0
+LeanSearchClient  4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9  manifest_match=OK  dirty_files=0
+Qq  ff055a2fcc835935e0ae607339b455a5f5896b4b  manifest_match=OK  dirty_files=0
+aesop  66ff77cf0c4c898799e4b94d14db55f7a02d0c5a  manifest_match=OK  dirty_files=0
+batteries  b4b25a3886a16daacaf6615c2eea7170a6e8f458  manifest_match=OK  dirty_files=0
+importGraph  8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0  manifest_match=OK  dirty_files=0
+mathlib  fc4f59e577feb1a4956671bc04ac18aaaf8cd842  manifest_match=OK  dirty_files=0
+plausible  054b228ce0ac61d767c6e71ba73a24728f191b72  manifest_match=OK  dirty_files=0
+proofwidgets  2f0f3520daeac2d9310ff25b7a877a0e5cdaa203  manifest_match=OK  dirty_files=0
+MANIFEST_DEPENDENCY_CHECK: PASS (9/9 packages match lake-manifest.json)

@@ -1,0 +1,20 @@
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 18243 declarations (--verified)
+      783.16 real      1286.85 user        20.44 sys
+          4771282944  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              335576  page reclaims
+                 141  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+              177434  involuntary context switches
+      10879831730137  instructions retired
+       4878831015235  cycles elapsed
+          4681568168  peak memory footprint
